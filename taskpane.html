@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Log to CASEpeer</title>
+  <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+  <script type="text/javascript" src="config.js"></script>
+  <script type="text/javascript" src="vendor/msal-browser.min.js"></script>
+  <link rel="stylesheet" href="taskpane.css" />
+</head>
+<body>
+  <header>
+    <h1 id="title">Log to CASEpeer</h1>
+  </header>
+
+  <div id="status" class="status" hidden></div>
+
+  <!-- Step 1: find the case -->
+  <section id="pick">
+    <input id="q" type="search" autocomplete="off" spellcheck="false"
+           placeholder="Client name, case number, or case id" />
+    <div id="results"></div>
+    <button id="open-manage" class="link">Manage cases</button>
+  </section>
+
+  <!-- Step 2: confirm the case and choose what goes with it -->
+  <section id="confirm" hidden>
+    <div class="card">
+      <div class="case-name" id="c-name"></div>
+      <div class="case-meta" id="c-meta"></div>
+    </div>
+    <p id="c-note" class="hint" hidden></p>
+
+    <!-- Reading an email, usual way: forward it, then log the forward -->
+    <div id="fwd-steps" hidden>
+      <ol class="steps">
+        <li>Click <b>Forward</b> on this email.</li>
+        <li>In the forward window, click <b>Log to CASEpeer</b> in its toolbar.
+          <b id="fwd-case"></b> will already be picked.</li>
+        <li>Untick or rename documents, click <b>Apply</b>, then <b>Send</b>.</li>
+      </ol>
+      <p class="hint">The original email isn't changed. Nothing reaches CASEpeer
+        until you press Send.</p>
+    </div>
+
+    <!-- Reading an email, one-click way (only when Graph is set up in config.js) -->
+    <div id="read-opts" hidden>
+      <div class="row between">
+        <h2>Attachments</h2>
+        <span id="att-bulk" class="hint" hidden>
+          <button id="att-all" class="link">All</button> ·
+          <button id="att-none" class="link">None</button>
+        </span>
+      </div>
+      <div id="att-list"></div>
+      <p id="att-note" class="hint"></p>
+    </div>
+
+    <!-- Writing an email (or a forward): documents, BCC, subject tag -->
+    <div id="compose-opts" hidden>
+      <div class="row between">
+        <h2>Documents</h2>
+        <span id="doc-bulk" class="hint" hidden>
+          <button id="doc-all" class="link">All</button> ·
+          <button id="doc-none" class="link">None</button>
+        </span>
+      </div>
+      <div id="doc-list"></div>
+      <p id="doc-note" class="hint"></p>
+
+      <label class="opt">
+        <input type="checkbox" id="opt-bcc" />
+        <span>Copy to CASEpeer when sent (BCC). Files this email and the
+          documents above to the case.</span>
+      </label>
+      <label class="opt">
+        <input type="checkbox" id="opt-tag" />
+        <span>Add <code id="tag-preview"></code> to the subject, so replies
+          file to this case automatically</span>
+      </label>
+    </div>
+
+    <div class="row">
+      <button id="go" class="btn primary"></button>
+      <button id="back" class="link">Back</button>
+    </div>
+    <button id="fallback" class="link" hidden>Open a compose window instead</button>
+    <p id="go-note" class="hint"></p>
+  </section>
+
+  <section id="manage" hidden>
+    <h2>Case list</h2>
+    <p class="hint">
+      Stored in your mailbox, not on this website. Paste the
+      <code>cases.csv</code> from <code>build_roster.py</code>, or any CSV with
+      <code>case_id</code> and <code>client</code> columns.
+    </p>
+    <textarea id="paste" rows="8" spellcheck="false"
+              placeholder="case_id,client,court_numbers&#10;1234567,&quot;Client, Test&quot;,CJ-2026-0000"></textarea>
+    <div class="row">
+      <button id="import" class="btn primary">Import</button>
+      <button id="clear" class="btn danger">Clear</button>
+      <span class="hint"><b id="count">0</b> stored</span>
+    </div>
+    <h2>Defaults</h2>
+    <label class="opt">
+      <input type="checkbox" id="pref-attach" />
+      <span>Documents start ticked</span>
+    </label>
+    <button id="close-manage" class="link">Back</button>
+  </section>
+
+  <script type="text/javascript" src="taskpane.js"></script>
+</body>
+</html>
